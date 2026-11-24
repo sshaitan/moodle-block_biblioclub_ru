@@ -18,6 +18,7 @@
  * Authentication on biblioclub.ru
  *
  * @package    block_biblioclub_ru
+ * @copyright  2015 Vadim Dvorovenko
  * @copyright  2020 Pavel Lobanov
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -40,11 +41,10 @@ $sql = "SELECT MIN(time) AS time
         FROM {block_biblioclub_ru_visits}";
 $timefirst = $DB->get_field_sql($sql);
 if ($timefirst) {
-
     $table = new html_table();
     $table->width = 'auto';
-    $table->head = array(get_string('month', 'block_biblioclub_ru'), get_string('visits', 'block_biblioclub_ru'));
-    $table->align = array('center', 'center');
+    $table->head = [get_string('month', 'block_biblioclub_ru'), get_string('visits', 'block_biblioclub_ru')];
+    $table->align = ['center', 'center'];
 
     $date = usergetdate(time());
     $year = $date['year'];
@@ -52,7 +52,7 @@ if ($timefirst) {
 
     do {
         $timestart = make_timestamp($year, $month, 1);
-        $timeend = make_timestamp($year, $month + 1,  1);
+        $timeend = make_timestamp($year, $month + 1, 1);
         if ($timeend <= $timefirst) {
             break;
         }
@@ -61,11 +61,11 @@ if ($timefirst) {
         $sql = "SELECT COUNT(id) AS count_id
             FROM {block_biblioclub_ru_visits}
             WHERE time >= :timestart AND time < :timeend";
-        $params = array(
+        $params = [
             'timestart' => $timestart,
-            'timeend' => $timeend);
+            'timeend' => $timeend];
         $count = $DB->get_field_sql($sql, $params);
-        $table->data[] = array($monthname, $count);
+        $table->data[] = [$monthname, $count];
 
         $month--;
         if ($month == 0) {

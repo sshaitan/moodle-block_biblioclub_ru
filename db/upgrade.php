@@ -18,11 +18,10 @@
  * Authentication on biblioclub.ru
  *
  * @package    block_biblioclub_ru
+ * @copyright  2015 Vadim Dvorovenko
  * @copyright  2020 Pavel Lobanov
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-
-defined('MOODLE_INTERNAL') || die();
 
 /**
  * Upgrade code for the HTML block.
@@ -37,7 +36,6 @@ function xmldb_block_biblioclub_ru_upgrade($oldversion, $block) {
     $dbman = $DB->get_manager(); // Loads ddl manager and xmldb classes.
 
     if ($oldversion < 2015022500) {
-
         // Define table block_biblioclub_ru_visits to be created.
         $table = new xmldb_table('block_biblioclub_ru_visits');
 
@@ -48,12 +46,12 @@ function xmldb_block_biblioclub_ru_upgrade($oldversion, $block) {
         $table->add_field('contextid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
 
         // Adding keys to table block_biblioclub_ru_visits.
-        $table->add_key('primary', XMLDB_KEY_PRIMARY, array('id'));
-        $table->add_key('userid', XMLDB_KEY_FOREIGN, array('userid'), 'user', array('id'));
-        $table->add_key('contextid', XMLDB_KEY_FOREIGN, array('contextid'), 'context', array('id'));
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('userid', XMLDB_KEY_FOREIGN, ['userid'], 'user', ['id']);
+        $table->add_key('contextid', XMLDB_KEY_FOREIGN, ['contextid'], 'context', ['id']);
 
         // Adding indexes to table block_biblioclub_ru_visits.
-        $table->add_index('time', XMLDB_INDEX_NOTUNIQUE, array('time'));
+        $table->add_index('time', XMLDB_INDEX_NOTUNIQUE, ['time']);
 
         // Conditionally launch create table for block_biblioclub_ru_visits.
         if (!$dbman->table_exists($table)) {
@@ -69,5 +67,4 @@ function xmldb_block_biblioclub_ru_upgrade($oldversion, $block) {
     }
 
     return true;
-
 }

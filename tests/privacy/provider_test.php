@@ -8,11 +8,11 @@
 //
 // Moodle is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle. If not, see <http://www.gnu.org/licenses/>.
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 namespace block_biblioclub_ru\privacy;
 
@@ -62,9 +62,11 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         }
     }
 
-    /** Discover visits in system, course and user contexts. */
+    /**
+     * Discover visits in system, course and user contexts.
+     */
     public function test_context_and_user_discovery(): void {
-        $contextids = array_map(function($context) {
+        $contextids = array_map(function ($context) {
             return $context->id;
         }, $this->contexts);
         $this->assertEqualsCanonicalizing($contextids, provider::get_contexts_for_userid($this->user1->id)->get_contextids());
@@ -76,7 +78,9 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         }
     }
 
-    /** Exports neither other users' visits nor unapproved contexts. */
+    /**
+     * Exports neither other users' visits nor unapproved contexts.
+     */
     public function test_export_is_scoped(): void {
         global $DB;
         $context = $this->contexts[1];
@@ -91,7 +95,9 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $this->assertFalse(writer::with_context($this->contexts[2])->has_any_data());
     }
 
-    /** Single-user deletion preserves other users and other contexts. */
+    /**
+     * Single-user deletion preserves other users and other contexts.
+     */
     public function test_delete_data_for_user(): void {
         global $DB;
         $approved = new approved_contextlist($this->user1, 'block_biblioclub_ru', [$this->contexts[1]->id]);
@@ -101,7 +107,9 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $this->assertEquals(3, $DB->count_records('block_biblioclub_ru_visits', ['userid' => $this->user1->id]));
     }
 
-    /** Bulk deletion preserves unapproved users and other contexts. */
+    /**
+     * Bulk deletion preserves unapproved users and other contexts.
+     */
     public function test_delete_data_for_users(): void {
         global $DB;
         $approved = new approved_userlist($this->contexts[1], 'block_biblioclub_ru', [$this->user1->id]);
@@ -109,12 +117,16 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $this->assertEquals(7, $DB->count_records('block_biblioclub_ru_visits'));
         $this->assertEquals(4, $DB->count_records('block_biblioclub_ru_visits', ['userid' => $this->user2->id]));
         provider::delete_data_for_users(new approved_userlist(
-            $this->contexts[2], 'block_biblioclub_ru', [$this->user1->id, $this->user2->id]
+            $this->contexts[2],
+            'block_biblioclub_ru',
+            [$this->user1->id, $this->user2->id]
         ));
         $this->assertEquals(5, $DB->count_records('block_biblioclub_ru_visits'));
     }
 
-    /** All-user deletion affects exactly one context. */
+    /**
+     * All-user deletion affects exactly one context.
+     */
     public function test_delete_context(): void {
         global $DB;
         provider::delete_data_for_all_users_in_context($this->contexts[0]);
@@ -122,7 +134,9 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $this->assertFalse($DB->record_exists('block_biblioclub_ru_visits', ['contextid' => $this->contexts[0]->id]));
     }
 
-    /** Empty approved lists are safe no-ops. */
+    /**
+     * Empty approved lists are safe no-ops.
+     */
     public function test_empty_approvals(): void {
         global $DB;
         provider::delete_data_for_user(new approved_contextlist($this->user1, 'block_biblioclub_ru', []));

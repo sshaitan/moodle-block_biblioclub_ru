@@ -18,62 +18,74 @@
  * Authentication on biblioclub.ru
  *
  * @package    block_biblioclub_ru
+ * @copyright  2014 Vadim Dvorovenko
  * @copyright  2020 Pavel Lobanov
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-$BIBLIOCLUB_USER_TYPE = 6;
-$BIBLIOCLUB_LOGIN_MIN_LEN = 6;
-
-require_once("../../config.php");
+require_once(__DIR__ . '/../../config.php');
 require_login();
 
-$contextid = optional_param('contextid', null, PARAM_INT);
+$blockid = required_param('blockid', PARAM_INT);
+$instance = $DB->get_record('block_instances', [
+    'id' => $blockid,
+    'blockname' => 'biblioclub_ru',
+], '*', MUST_EXIST);
+$context = context_block::instance($instance->id);
+$parentcontext = $context->get_parent_context();
+$coursecontext = $context->get_course_context(false);
 
-if ($contextid) {
-    $context = context::instance_by_id($contextid);
-} else {
-    $context = context_system::instance();
-    $contextid = $context->id;
+if ($coursecontext) {
+    $course = $DB->get_record('course', ['id' => $coursecontext->instanceid], '*', MUST_EXIST);
+    $cm = null;
+    if ($parentcontext->contextlevel === CONTEXT_MODULE) {
+        $cm = get_coursemodule_from_id(null, $parentcontext->instanceid, $course->id, false, MUST_EXIST);
+    }
+    require_login($course, false, $cm, true, CLI_SCRIPT);
+} else if ($parentcontext->contextlevel === CONTEXT_USER && $parentcontext->instanceid != $USER->id) {
+    if ($instance->pagetypepattern === 'user-profile') {
+        require_once($CFG->dirroot . '/user/lib.php');
+        $profileuser = $DB->get_record('user', ['id' => $parentcontext->instanceid], '*', MUST_EXIST);
+        if (!user_can_view_profile($profileuser, null, $parentcontext)) {
+            throw new moodle_exception('cannotviewprofile');
+        }
+    } else {
+        require_capability('moodle/user:manageblocks', $parentcontext);
+    }
 }
+require_capability('moodle/block:view', $context);
 require_capability('block/biblioclub_ru:use', $context);
+$PAGE->set_context($context);
 
-// not needed for biblioclub.ru
-//$documentid = optional_param('documentid', null, PARAM_INT);
-//$page = optional_param('page', null, PARAM_INT);
-
-$params = array(
-    'contextid' => $contextid
-);
+$params = [
+    'contextid' => $context->id,
+];
 $event = \block_biblioclub_ru\event\link_used::create($params);
 $event->trigger();
 
 $visit = new stdClass();
 $visit->time = time();
 $visit->userid = $USER->id;
-$visit->contextid = $contextid;
+$visit->contextid = $context->id;
 $DB->insert_record('block_biblioclub_ru_visits', $visit);
 
 $secretkey = get_config('block_biblioclub_ru', 'secretkey');
 $domain = get_config('block_biblioclub_ru', 'domain');
 
 $timestamp = time();
-// FIXME: using student type by default
-$user_type = $BIBLIOCLUB_USER_TYPE;
-$user_id = $USER->id;
+$userid = $USER->id;
 $login = $USER->username;
-$sign = hash('sha512', $user_id . $secretkey . $timestamp);
+$sign = \block_biblioclub_ru\organisation_login::sign($userid, $secretkey, $timestamp);
 
-if (strlen($login) < $BIBLIOCLUB_LOGIN_MIN_LEN) {
-    $sub_id = $user_id  + 10000;
-    $login .= '_' . $sub_id ;
+if (strlen($login) < 6) {
+    $login .= '_' . ($userid + 10000);
 }
 
-$params = array(
+$params = [
     'page' => 'main',
     'action' => 'auth_for_org',
     'domain' => $domain,
-    'user_id' => $user_id,
+    'user_id' => $userid,
     'login' => $login,
     'time' => $timestamp,
     'sign' => $sign,
@@ -81,7 +93,7 @@ $params = array(
     'last_name' => $USER->lastname,
     'utf' => 1,
 
-);
+];
 if ($USER->middlename) {
     $params['parent_name'] = $USER->middlename;
 }

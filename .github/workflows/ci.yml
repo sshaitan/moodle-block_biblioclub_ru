@@ -1,0 +1,71 @@
+name: Moodle plugin checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_DB: moodle_ci
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - name: Check out plugin
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: plugin
+          persist-credentials: false
+      - name: Check out Moodle
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: moodle/moodle
+          ref: v5.2.2
+          path: moodle
+          persist-credentials: false
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: curl, exif, gd, intl, mbstring, pgsql, soap, sodium, xml, zip
+          ini-values: max_input_vars=5000
+          coverage: none
+          tools: composer:v2
+      - name: Download pinned official validator
+        run: |
+          curl --fail --silent --show-error --location \
+            https://github.com/moodlehq/moodle-plugin-ci/releases/download/4.5.11/moodle-plugin-ci.phar \
+            --output moodle-plugin-ci.phar
+          echo '39b5d0d71f5ab88fac1c3f5fc1166b8673bc0a488b29cd8c56a8bca56a8f8bca  moodle-plugin-ci.phar' | sha256sum --check
+      - name: Prepare isolated test configuration
+        run: |
+          mkdir -p /tmp/biblioclub-block-ci/site /tmp/biblioclub-block-ci/phpunit
+          cp plugin/tests/fixtures/phpunit_config.php moodle/config.php
+          ln -s "$GITHUB_WORKSPACE/plugin" moodle/public/blocks/biblioclub_ru
+      - name: Validate plugin structure
+        run: php moodle-plugin-ci.phar validate --moodle=moodle plugin
+      - name: PHP syntax
+        run: php moodle-plugin-ci.phar phplint plugin
+      - name: Moodle PHP coding standard
+        run: php moodle-plugin-ci.phar phpcs --standard=moodle-extra --max-warnings=0 plugin
+      - name: Install Moodle's locked development dependencies
+        working-directory: moodle
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Initialise isolated PHPUnit site
+        working-directory: moodle
+        run: php public/admin/tool/phpunit/cli/init.php --disable-composer
+      - name: Run block regression tests
+        working-directory: moodle
+        run: vendor/bin/phpunit --testsuite block_biblioclub_ru_testsuite --fail-on-warning

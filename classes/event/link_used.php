@@ -18,23 +18,22 @@
  * Authentication on biblioclub.ru
  *
  * @package    block_biblioclub_ru
+ * @copyright  2014 Vadim Dvorovenko
  * @copyright  2020 Pavel Lobanov
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace block_biblioclub_ru\event;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Event class for site visit
  *
  * @package    block_biblioclub_ru
+ * @copyright  2015 Vadim Dvorovenko
  * @copyright  2020 Pavel Lobanov
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class link_used extends \core\event\base {
-
     /**
      * Override in subclass.
      *
@@ -72,5 +71,4 @@ class link_used extends \core\event\base {
     public function get_description() {
         return "The user with id '{$this->userid}' used link to authenticate on biblioclub.ru.";
     }
-
 }

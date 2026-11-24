@@ -3,6 +3,9 @@ Seamless authentication in biblioclub.ru from Moodle Learning Platform
 
 This is fork of original repo by https://github.com/vadimonus/moodle-block_znanium_com
 
+Licensed under the GNU GPL v3 or later; see [LICENSE](LICENSE). Original copyright
+notices are retained alongside notices for the Biblioclub adaptation.
+
 It's contains a code of plugin for Moodle Platform which enable seamless authentication
 of Moodle Platform users in russian digital library system biblioclub.ru. 
 
@@ -61,6 +64,8 @@ fingerprint-сессии. После перехода пользователь �
 
 Повторная подача в Moodle Plugins Directory
 -------------------------------------------
+
+Изменения для новой подачи перечислены в [CHANGELOG](CHANGELOG.md).
 
 Релиз v0.0.7 исправляет замечания модератора [#1](https://github.com/sshaitan/moodle-block_biblioclub_ru/issues/1)
 и [#2](https://github.com/sshaitan/moodle-block_biblioclub_ru/issues/2).

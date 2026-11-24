@@ -18,6 +18,7 @@
  * Authentication on biblioclub.ru
  *
  * @package    block_biblioclub_ru
+ * @copyright  2014 Vadim Dvorovenko
  * @copyright  2020 Pavel Lobanov
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -26,32 +27,33 @@ defined('MOODLE_INTERNAL') || die;
 
 if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configtext(
-            'block_biblioclub_ru/domain',
-            new lang_string('domain', 'block_biblioclub_ru'),
-            '',
-            '',
-            PARAM_RAW));
+        'block_biblioclub_ru/domain',
+        new lang_string('domain', 'block_biblioclub_ru'),
+        '',
+        '',
+        PARAM_TEXT
+    ));
+
+    $settings->add(new admin_setting_configpasswordunmask(
+        'block_biblioclub_ru/secretkey',
+        new lang_string('secretkey', 'block_biblioclub_ru'),
+        '',
+        ''
+    ));
 
     $settings->add(new admin_setting_configtext(
-            'block_biblioclub_ru/secretkey',
-            new lang_string('secretkey', 'block_biblioclub_ru'),
-            '',
-            '',
-            PARAM_RAW));
+        'block_biblioclub_ru/title',
+        new lang_string('title', 'block_biblioclub_ru'),
+        '',
+        new lang_string('defaulttitle', 'block_biblioclub_ru'),
+        PARAM_TEXT
+    ));
 
     $settings->add(new admin_setting_configtext(
-            'block_biblioclub_ru/title',
-            new lang_string('title', 'block_biblioclub_ru'),
-            '',
-            new lang_string('defaulttitle', 'block_biblioclub_ru'),
-            PARAM_RAW));
-
-    $settings->add(new admin_setting_configtext(
-            'block_biblioclub_ru/link',
-            new lang_string('link', 'block_biblioclub_ru'),
-            '',
-            new lang_string('defaultlink', 'block_biblioclub_ru'),
-            PARAM_RAW));
+        'block_biblioclub_ru/link',
+        new lang_string('link', 'block_biblioclub_ru'),
+        '',
+        new lang_string('defaultlink', 'block_biblioclub_ru'),
+        PARAM_TEXT
+    ));
 }
-
-

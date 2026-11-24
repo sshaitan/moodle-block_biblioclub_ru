@@ -14,26 +14,24 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 /**
  * Authentication on biblioclub.ru
  *
  * @package    block_biblioclub_ru
+ * @copyright  2014 Vadim Dvorovenko
  * @copyright  2020 Pavel Lobanov
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-
-defined('MOODLE_INTERNAL') || die();
 
 /**
  * Main block class
  *
  * @package    block_biblioclub_ru
+ * @copyright  2014 Vadim Dvorovenko
  * @copyright  2020 Pavel Lobanov
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class block_biblioclub_ru extends block_base {
-
     /**
      * Standard block API function for initializing block instance.
      * @return void
@@ -62,7 +60,7 @@ class block_biblioclub_ru extends block_base {
      * @return array page-type prefix => true/false.
      */
     public function applicable_formats() {
-        return array('all' => true);
+        return ['all' => true];
     }
 
     /**
@@ -107,15 +105,15 @@ class block_biblioclub_ru extends block_base {
             return $this->content;
         }
 
-        $this->content = new stdClass;
+        $this->content = new stdClass();
         $this->content->text = '';
         $this->content->footer = '';
-        if (has_capability('block/biblioclub_ru:use', $this->page->context)) {
+        if (has_capability('block/biblioclub_ru:use', $this->context)) {
             $text = get_config('block_biblioclub_ru', 'link');
             if (!$text) {
                 $text = get_string('defaultlink', 'block_biblioclub_ru');
             }
-            $url = new moodle_url('/blocks/biblioclub_ru/redirect.php', array('contextid' => $this->page->context->id));
+            $url = new moodle_url('/blocks/biblioclub_ru/redirect.php', ['blockid' => $this->instance->id]);
             $link = new action_link($url, $text);
             $link->attributes['target'] = '_blank';
             $this->content->text = html_writer::div($OUTPUT->render($link));

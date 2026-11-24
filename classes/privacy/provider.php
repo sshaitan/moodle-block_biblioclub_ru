@@ -18,6 +18,7 @@
  * Authentication on biblioclub.ru
  *
  * @package    block_biblioclub_ru
+ * @copyright  2020 Vadim Dvorovenko
  * @copyright  2020 Pavel Lobanov
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -32,19 +33,18 @@ use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Privacy Subsystem.
  *
  * @package    block_biblioclub_ru
+ * @copyright  2020 Vadim Dvorovenko
  * @copyright  2020 Pavel Lobanov
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class provider implements
     \core_privacy\local\metadata\provider,
-    \core_privacy\local\request\plugin\provider,
-    \core_privacy\local\request\core_userlist_provider {
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
     /**
      * Describe stored visits and the identity sent to Biblioclub.
      *
@@ -92,7 +92,8 @@ class provider implements
      * @param userlist $userlist Context and user list.
      */
     public static function get_users_in_context(userlist $userlist) {
-        $userlist->add_from_sql('userid',
+        $userlist->add_from_sql(
+            'userid',
             'SELECT userid FROM {block_biblioclub_ru_visits} WHERE contextid = :contextid',
             ['contextid' => $userlist->get_context()->id]
         );
@@ -147,10 +148,13 @@ class provider implements
         if (!$contextids) {
             return;
         }
-        list($insql, $params) = $DB->get_in_or_equal($contextids, SQL_PARAMS_NAMED);
+        [$insql, $params] = $DB->get_in_or_equal($contextids, SQL_PARAMS_NAMED);
         $params['userid'] = $contextlist->get_user()->id;
-        $DB->delete_records_select('block_biblioclub_ru_visits',
-            "userid = :userid AND contextid $insql", $params);
+        $DB->delete_records_select(
+            'block_biblioclub_ru_visits',
+            "userid = :userid AND contextid $insql",
+            $params
+        );
     }
 
     /**
@@ -165,9 +169,12 @@ class provider implements
         if (!$userids) {
             return;
         }
-        list($insql, $params) = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
+        [$insql, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
         $params['contextid'] = $userlist->get_context()->id;
-        $DB->delete_records_select('block_biblioclub_ru_visits',
-            "contextid = :contextid AND userid $insql", $params);
+        $DB->delete_records_select(
+            'block_biblioclub_ru_visits',
+            "contextid = :contextid AND userid $insql",
+            $params
+        );
     }
 }
