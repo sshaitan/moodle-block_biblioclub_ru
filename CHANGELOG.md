@@ -1,15 +1,12 @@
 # Changelog
 
-## Unreleased — Marketplace review follow-up
+## 2026-11-25 - v0.0.8
 
 - Verify live clean-browser login, signed-query removal, authenticated reload and
-  block-context history using the existing authorised identity on Moodle 5.2.2;
-  temporary local fixtures/permissions restored, publication remains deferred.
+  block-context history on Moodle 5.2.2.
 - Expose the existing SHA-512 organisation-login protocol through an autoloaded
-  helper shared with the activity module; preserve redirect parameters/signatures.
-- Cover synthetic protocol vectors and the actual redirect signature. Install
-  both matching development branches together; the module's future release must
-  require the block release that introduces this helper.
+  class shared with book module v1.12. Preserve redirect parameters and signatures.
+- Cover synthetic protocol vectors and the actual redirect signature.
 - Bind redirect links, permission checks, visits and events to a validated
   Biblioclub block instance; ignore caller-supplied context IDs (#7).
 - Check the containing course/activity, personal dashboard ownership and public
