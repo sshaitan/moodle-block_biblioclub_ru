@@ -23,17 +23,17 @@ jobs:
           - 5432:5432
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 20
     steps:
-      - name: Check out plugin
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          path: plugin
-          persist-credentials: false
       - name: Check out Moodle
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: moodle/moodle
           ref: v5.2.2
           path: moodle
+          persist-credentials: false
+      - name: Check out the login block
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: moodle/public/blocks/biblioclub_ru
           persist-credentials: false
       - name: Set up PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
@@ -52,14 +52,14 @@ jobs:
       - name: Prepare isolated test configuration
         run: |
           mkdir -p /tmp/biblioclub-block-ci/site /tmp/biblioclub-block-ci/phpunit
-          cp plugin/tests/fixtures/phpunit_config.php moodle/config.php
-          ln -s "$GITHUB_WORKSPACE/plugin" moodle/public/blocks/biblioclub_ru
-      - name: Validate plugin structure
-        run: php moodle-plugin-ci.phar validate --moodle=moodle plugin
-      - name: PHP syntax
-        run: php moodle-plugin-ci.phar phplint plugin
-      - name: Moodle PHP coding standard
-        run: php moodle-plugin-ci.phar phpcs --standard=moodle-extra --max-warnings=0 plugin
+          cp moodle/public/blocks/biblioclub_ru/tests/fixtures/phpunit_config.php moodle/config.php
+      - name: Validate plugin structure and PHP
+        env:
+          PLUGIN_DIR: moodle/public/blocks/biblioclub_ru
+        run: |
+          php moodle-plugin-ci.phar validate --moodle=moodle "$PLUGIN_DIR"
+          php moodle-plugin-ci.phar phplint "$PLUGIN_DIR"
+          php moodle-plugin-ci.phar phpcs --standard=moodle-extra --max-warnings=0 "$PLUGIN_DIR"
       - name: Install Moodle's locked development dependencies
         working-directory: moodle
         run: composer install --no-interaction --prefer-dist --no-progress

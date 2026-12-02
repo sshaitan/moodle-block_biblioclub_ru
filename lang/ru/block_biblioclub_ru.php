@@ -23,6 +23,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['biblioclub_ru:addinstance'] = 'Добавлять блок ЭБС Biblioclub';
+$string['biblioclub_ru:myaddinstance'] = 'Добавлять блок ЭБС Biblioclub на домашнюю страницу';
+$string['biblioclub_ru:use'] = 'Использовать блок для перехода на сайт ЭБС Biblioclub';
+$string['biblioclub_ru:viewstats'] = 'Просматривать статистику переходов';
 $string['defaultlink'] = 'Перейти на сайт ЭБС Biblioclub';
 $string['defaulttitle'] = 'ЭБС Biblioclub';
 $string['domain'] = 'Домен';
@@ -30,24 +34,20 @@ $string['eventlinkused'] = 'Осуществлен преход на сайт Э
 $string['link'] = 'Текст ссылки';
 $string['month'] = 'Месяц';
 $string['pluginname'] = 'Аутентификация на сайте ЭБС Biblioclub';
-$string['privacy:metadata:visits'] = 'История переходов пользователя из Moodle в ЭБС.';
-$string['privacy:metadata:visits:userid'] = 'Пользователь Moodle, перешедший по ссылке в ЭБС.';
-$string['privacy:metadata:visits:contextid'] = 'Контекст Moodle, из которого был выполнен переход.';
-$string['privacy:metadata:visits:time'] = 'Время перехода пользователя по ссылке.';
-$string['privacy:visits'] = 'Переходы в ЭБС';
 $string['privacy:metadata:external'] = 'Идентификационные данные передаются biblioclub.ru для бесшовной авторизации и доступа к внешней библиотеке. Данные, хранящиеся в ЭБС, нужно запрашивать у этого сервиса.';
-$string['privacy:metadata:external:userid'] = 'Идентификатор пользователя Moodle, используемый для идентификации в ЭБС.';
-$string['privacy:metadata:external:login'] = 'Логин пользователя Moodle (короткие логины дополняются до шести символов); он может быть адресом электронной почты.';
+$string['privacy:metadata:external:domain'] = 'Домен организации, настроенный администратором.';
 $string['privacy:metadata:external:firstname'] = 'Имя пользователя.';
 $string['privacy:metadata:external:lastname'] = 'Фамилия пользователя.';
+$string['privacy:metadata:external:login'] = 'Логин пользователя Moodle (короткие логины дополняются до шести символов); он может быть адресом электронной почты.';
 $string['privacy:metadata:external:middlename'] = 'Отчество пользователя, если указано.';
-$string['privacy:metadata:external:domain'] = 'Домен организации, настроенный администратором.';
 $string['privacy:metadata:external:time'] = 'Время запроса авторизации.';
+$string['privacy:metadata:external:userid'] = 'Идентификатор пользователя Moodle, используемый для идентификации в ЭБС.';
+$string['privacy:metadata:visits'] = 'История переходов пользователя из Moodle в ЭБС.';
+$string['privacy:metadata:visits:contextid'] = 'Контекст Moodle, из которого был выполнен переход.';
+$string['privacy:metadata:visits:time'] = 'Время перехода пользователя по ссылке.';
+$string['privacy:metadata:visits:userid'] = 'Пользователь Moodle, перешедший по ссылке в ЭБС.';
+$string['privacy:visits'] = 'Переходы в ЭБС';
 $string['secretkey'] = 'Секретный ключ';
 $string['statistics'] = 'Статистика';
 $string['title'] = 'Заголовок блока';
 $string['visits'] = 'Число переходов';
-$string['biblioclub_ru:addinstance'] = 'Добавлять блок ЭБС Biblioclub';
-$string['biblioclub_ru:myaddinstance'] = 'Добавлять блок ЭБС Biblioclub на домашнюю страницу';
-$string['biblioclub_ru:use'] = 'Использовать блок для перехода на сайт ЭБС Biblioclub';
-$string['biblioclub_ru:viewstats'] = 'Просматривать статистику переходов';
